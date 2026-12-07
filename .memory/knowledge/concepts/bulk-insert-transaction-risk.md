@@ -105,7 +105,7 @@ ON CONFLICT (template_id, departure_at) WHERE template_id IS NOT NULL DO NOTHING
 
 Это полностью избегает проблему "большой транзакции": Postgres выполняет генерацию, фильтрацию и дедупликацию внутренне без циклов на стороне приложения. Уникальный частичный индекс `rides(template_id, departure_at) WHERE template_id IS NOT NULL` обеспечивает идемпотентность через `ON CONFLICT DO NOTHING`.
 
-Подробнее: [[concepts/generate-series-expand-templates]]
+Подробнее: [[concepts/generate-series-cron-expand]]
 
 ## Sources
 

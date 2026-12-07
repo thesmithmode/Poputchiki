@@ -1,6 +1,6 @@
 ---
 title: "deploy.sh Must Start with set -euo pipefail"
-aliases: [set-euo-pipefail, deploy-bash-safety, bash-exit-on-error, deploy-script-failsafe]
+aliases: [set-euo-pipefail, deploy-bash-safety, bash-exit-on-error, deploy-script-failsafe, deploy-sh-set-e, deploy-lock-flock, deploy-failsafe]
 tags: [deployment, bash, gotcha, critical, infra]
 sources:
   - "daily/2026-05-20.md"
@@ -87,6 +87,10 @@ fi
 Without a lock, two simultaneous GHA deploy runs (e.g., from rapid pushes) can interleave and corrupt each other's state — one running migrations while the other restarts containers.
 
 **`set -e` exceptions:** Some commands legitimately return non-zero and should not abort the script (e.g., `docker inspect` returning 1 for "container not running"). Use `command || true` to suppress the error for known-safe failures.
+
+## Уточнения из объединённой заметки
+
+Дополнительные независимые проверки из того же разбора: бюджет памяти PostgreSQL в Compose нельзя оставлять без проверки нагрузкой; CI можно ускорить кэшем Docker-слоёв; при проверке истории на секреты shallow checkout недостаточен. Значения лимитов и версии Actions сверяй с текущим деплоем.
 
 ## Related Concepts
 

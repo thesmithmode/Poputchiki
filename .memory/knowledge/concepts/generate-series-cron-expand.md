@@ -1,6 +1,6 @@
 ---
 title: "Single-SQL Cron Expand via INSERT...SELECT...GENERATE_SERIES"
-aliases: [generate-series-expand, single-sql-expand, expand-templates-sql, cron-expand-generate-series]
+aliases: [generate-series-expand, single-sql-expand, expand-templates-sql, cron-expand-generate-series, generate-series-expand-templates, generate-series-insert-select]
 tags: [postgresql, cron, performance, pattern, backend]
 sources:
   - "daily/2026-05-22.md"
@@ -84,6 +84,10 @@ Without this index, `ON CONFLICT (template_id, departure_at)` has no constraint 
 **Execution time:** At 180k potential rows (2000 users × 3 templates × 30 days), a single well-indexed INSERT...SELECT executes in seconds inside PostgreSQL's executor. The per-round-trip overhead that made the nested loop take minutes is entirely eliminated. The query planner chooses a hash join between GENERATE_SERIES output and ride_templates — O(templates + days) work, not O(templates × days × round-trips).
 
 **Crash recovery:** If the cron process crashes mid-execution, the single SQL either committed (all rows inserted) or rolled back (none). Re-running produces identical results due to `ON CONFLICT DO NOTHING`. The nested loop had partial state: some dates inserted, some not — requiring complex tracking.
+
+## Уточнения из объединённой заметки
+
+В архивных записях оценка объёма колебалась между 150 и 180 тыс. операций; проверяй фактический план и объём на текущих данных. Конкретный фильтр дней недели зависит от типа поля: для массива используй `= ANY(...)`, а не скалярное сравнение. Сверяй имена колонок с текущей миграцией 033.
 
 ## Related Concepts
 

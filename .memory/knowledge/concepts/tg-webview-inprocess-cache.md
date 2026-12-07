@@ -1,6 +1,6 @@
 ---
 title: "Telegram WebView In-Process Bundle Cache — Stale Code After Deploy"
-aliases: [tg-webview-bundle-cache, telegram-inprocess-cache, webview-stale-bundle, tg-app-old-code]
+aliases: [tg-webview-bundle-cache, telegram-inprocess-cache, webview-stale-bundle, tg-app-old-code, telegram-webview-in-memory-cache, telegram-webview-cache, webview-bundle-cache, tg-webview-in-memory, telegram-js-cache]
 tags: [telegram, deployment, frontend, gotcha, caching]
 sources:
   - "daily/2026-05-19.md"
@@ -76,6 +76,10 @@ handle /version.json {
 This ensures `version.json` is never served from a CDN or browser cache. The JS bundle itself can remain cached aggressively (Vite uses content-hashed filenames); only `version.json` must bypass cache.
 
 The visibilitychange approach is chosen over polling because: (1) no background network traffic when the user isn't looking at the app; (2) the reload happens at a natural transition point (returning to the app) rather than interrupting active use.
+
+## Уточнения из объединённой заметки
+
+Если закрытие Mini App не помогает, убедись, что завершён весь процесс Telegram. Обе причины могут сосуществовать: сначала проверь URL и фактический SHA раздаваемой сборки, затем перезапуск. Связанный контекст: [[connections/post-deploy-invisible-failures]].
 
 ## Related Concepts
 

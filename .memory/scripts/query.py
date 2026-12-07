@@ -18,14 +18,15 @@ from pathlib import Path
 
 from config import KNOWLEDGE_DIR, QA_DIR, now_iso
 from llm_backend import run_text_prompt, run_workspace_text_prompt
-from utils import load_state, read_all_wiki_content, save_state
+from utils import load_state, save_state
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 async def run_query(question: str, file_back: bool = False) -> str:
     """Query the knowledge base and optionally file the answer back."""
-    wiki_content = read_all_wiki_content()
+    start_file = KNOWLEDGE_DIR / "START.md"
+    wiki_map = start_file.read_text(encoding="utf-8")[:4_000] if start_file.exists() else ""
 
     file_back_instructions = ""
     if file_back:
@@ -48,20 +49,20 @@ After answering, do the following:
 """
 
     prompt = f"""You are a knowledge base query engine. Answer the user's question by
-consulting the knowledge base below.
+consulting the local knowledge base in the current working directory.
 
 ## How to Answer
 
-1. Read the INDEX section first - it lists every article with a one-line summary
-2. Identify 3-10 articles that are relevant to the question
-3. Read those articles carefully (they're included below)
+1. Start with the map below. If needed, use focused search in knowledge/index.md or search article titles and headings.
+2. Select the most relevant local Markdown articles (usually 1–3, at most 6). Do not dump whole directories or the index.
+3. Read only the selected articles. Open a source daily log section only to verify a specific claim.
 4. Synthesize a clear, thorough answer
 5. Cite your sources using [[wikilinks]] (e.g., [[concepts/supabase-auth]])
 6. If the knowledge base doesn't contain relevant information, say so honestly
 
-## Knowledge Base
+## Topic map
 
-{wiki_content}
+{wiki_map}
 
 ## Question
 

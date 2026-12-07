@@ -2,7 +2,7 @@
 SessionStart hook - injects knowledge base context into every session.
 
 This is the "context injection" layer. When a session starts,
-this hook reads the knowledge base index and recent daily log, then injects
+this hook reads the short topic map and a bounded recent daily excerpt, then injects
 them as additional context so the model always sees the local project memory.
 
 Configured in project `.codex/hooks.json`.
@@ -17,9 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KNOWLEDGE_DIR = ROOT / "knowledge"
 DAILY_DIR = ROOT / "daily"
-INDEX_FILE = KNOWLEDGE_DIR / "index.md"
+START_FILE = KNOWLEDGE_DIR / "START.md"
 
-MAX_CONTEXT_CHARS = 20_000
+MAX_CONTEXT_CHARS = 8_000
+MAX_START_CHARS = 4_000
+MAX_LOG_CHARS = 2_500
 MAX_LOG_LINES = 30
 
 
@@ -34,7 +36,7 @@ def get_recent_log() -> str:
             lines = log_path.read_text(encoding="utf-8").splitlines()
             # Return last N lines to keep context small
             recent = lines[-MAX_LOG_LINES:] if len(lines) > MAX_LOG_LINES else lines
-            return "\n".join(recent)
+            return "\n".join(recent)[-MAX_LOG_CHARS:]
 
     return "(no recent daily log)"
 
@@ -48,11 +50,11 @@ def build_context() -> str:
     parts.append(f"## Today\n{today.strftime('%A, %B %d, %Y')}")
 
     # Knowledge base index (the core retrieval mechanism)
-    if INDEX_FILE.exists():
-        index_content = INDEX_FILE.read_text(encoding="utf-8")
-        parts.append(f"## Knowledge Base Index\n\n{index_content}")
+    if START_FILE.exists():
+        index_content = START_FILE.read_text(encoding="utf-8")[:MAX_START_CHARS]
+        parts.append(f"## Project Memory Map\n\n{index_content}")
     else:
-        parts.append("## Knowledge Base Index\n\n(empty - no articles compiled yet)")
+        parts.append("## Knowledge Base Index\n\nOpen knowledge/index.md only if the task needs project memory.")
 
     # Recent daily log
     recent_log = get_recent_log()

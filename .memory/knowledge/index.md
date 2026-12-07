@@ -88,14 +88,12 @@
 | [[concepts/notification-category-drift]] | 4 independent category lists across api/notifier/frontend/tests; notifier silently drops events with unrecognized type string | daily/2026-05-18.md | 2026-05-18 |
 | [[concepts/telegram-bot-403-notify-disabled]] | Bot 403 on first message sets notify_disabled=true permanently; /start webhook must reset the flag | daily/2026-05-18.md | 2026-05-18 |
 | [[concepts/notifier-service-role-rls]] | Service processes (notifier/cron) get silent 0 rows from RLS without `SET LOCAL ROLE poputchiki_service` | daily/2026-05-19.md | 2026-05-19 |
-| [[concepts/telegram-webview-in-memory-cache]] | TG WebView caches JS bundle in-memory until process kill — distinct from BotFather URL cache | daily/2026-05-19.md | 2026-05-19 |
 | [[concepts/from-to-coordinate-validation]] | 50m minimum ride distance via Zod refine(); equidistant approximation at 55°N (111000×64000) | daily/2026-05-19.md | 2026-05-19 |
 | [[concepts/telegram-webhook-internal-api]] | TG callback buttons need `/internal/*` API route + `API_URL`/`INTERNAL_API_SECRET` in webhook service | daily/2026-05-19.md | 2026-05-19 |
 | [[concepts/leaflet-divicon-xss]] | L.divIcon html option requires escapeHtml() on user data — innerHTML = XSS risk | daily/2026-05-19.md | 2026-05-19 |
 | [[concepts/cache-bust-version-json]] | VITE_BUILD_SHA + version.json + visibilitychange hook forces bundle reload after deploy in Telegram WebView | daily/2026-05-19.md | 2026-05-19 |
 | [[concepts/encryptpii-static-iv]] | Static IV in AES/pgcrypto PII encryption = ECB-like vulnerability; fix: `crypto.randomBytes(16)` prepended to ciphertext | daily/2026-05-20.md | 2026-05-20 |
 | [[concepts/location-history-partitioning]] | location_history without partitioning → 864M rows/day at 50k users; fix: range partition by created_at + pg_partman | daily/2026-05-20.md | 2026-05-20 |
-| [[concepts/deploy-sh-set-e]] | deploy.sh without `set -euo pipefail` allows failed migrations to continue; add flock for concurrent deploy safety | daily/2026-05-20.md | 2026-05-20 |
 | [[concepts/atomic-update-race-condition]] | Two-step check+increment for seat counts races; fix: atomic `UPDATE ... WHERE count < max RETURNING id` | daily/2026-05-20.md | 2026-05-20 |
 | [[concepts/pg-listen-reconnect-loop]] | PG LISTEN connection does not auto-reconnect on drop; implement exponential backoff reconnect loop | daily/2026-05-20.md | 2026-05-20 |
 | [[concepts/userpublic-userinternal-pii]] | Single User type leaks PII via API responses; split into UserPublic (API) and UserInternal (service layer) | daily/2026-05-20.md | 2026-05-20 |
@@ -117,7 +115,6 @@
 | [[concepts/bulk-insert-transaction-risk]] | 180k INSERTs in one transaction → minutes → lock timeout → full rollback; fix: batch per template/date with idempotent INSERT | daily/2026-05-22.md | 2026-05-22 |
 | [[concepts/map-service-zone-bounds]] | Leaflet maxBounds [[55.2,48.3],[56.4,50.2]] + maxBoundsViscosity:1.0 + minZoom:9 ограничивает MapPicker зоной Казань; RouteMapLeaflet non-interactive | daily/2026-05-22.md | 2026-05-22 |
 | [[concepts/unnest-batch-update]] | UNNEST для batch UPDATE — N UPDATE в цикле → единый round-trip UPDATE ... FROM UNNEST($1::uuid[], ...); открыто в notificationsRouter (13 UPDATE на категорию) | daily/2026-05-22.md | 2026-05-22 |
-| [[concepts/generate-series-expand-templates]] | GENERATE_SERIES заменяет вложенные циклы в expand_templates — единый INSERT...SELECT...GENERATE_SERIES ON CONFLICT DO NOTHING; 180k await'ов → 1 SQL; уникальный частичный индекс rides(template_id, departure_at) | daily/2026-05-22.md | 2026-05-22 |
 | [[concepts/enqueue-notification-batch]] | Batch notification dispatch via UNNEST INSERT + pg_notify loop; replaces N round-trips with 1 | daily/2026-05-22.md | 2026-05-22 |
 | [[concepts/generate-series-cron-expand]] | Single-SQL cron expand via INSERT...SELECT...GENERATE_SERIES ON CONFLICT DO NOTHING; eliminates 150k async round-trips | daily/2026-05-22.md | 2026-05-22 |
 | [[concepts/postgres-js-boolean-array-wire-type]] | postgres.js boolean[] must be cast ::text[]::boolean[] in UNNEST; wire type incompatibility with PostgreSQL boolean[] | daily/2026-05-22.md | 2026-05-22 |
